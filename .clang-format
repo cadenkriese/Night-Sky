@@ -1,0 +1,72 @@
+# CSCI 200 formatting, based on the supplied style-guide.html.
+# Uses options available in clang-format 17+; validated with clang-format 23.
+#
+# Apply: clang-format -i main.cpp bubble.cpp bubble.h
+# Check: clang-format --dry-run --Werror main.cpp bubble.cpp bubble.h
+#
+# Formatting cannot enforce identifier names, header guard names, required
+# documentation, const correctness, class design, or which headers are needed.
+---
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++17
+
+# Four spaces per block, with access labels aligned with the class declaration.
+IndentWidth: 4
+ContinuationIndentWidth: 4
+TabWidth: 4
+UseTab: Never
+AccessModifierOffset: -4
+IndentAccessModifiers: false
+
+# Opening braces stay on the same line; else/catch and do/while stay attached.
+# Always use braces for control statements, even when the body is one statement.
+BreakBeforeBraces: Attach
+InsertBraces: true
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+# Add a space before control-statement parentheses and keep their contents unpadded.
+SpaceBeforeParens: ControlStatements
+SpacesInParens: Never
+SpaceAfterCStyleCast: true
+SpaceBeforeAssignmentOperators: true
+SpacesInAngles: Never
+SpacesInSquareBrackets: false
+SpaceAfterTemplateKeyword: false
+
+# int* pArray and const Calculator& OTHER, as in the example.
+DerivePointerAlignment: false
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+# Keep template declarations on the line before the function/class declaration.
+AlwaysBreakTemplateDeclarations: Yes
+
+# Quoted project headers, C++ standard headers, C standard headers, then external
+# headers such as SFML. Alphabetize within each group. A .cpp's matching header
+# retains clang-format's default first-header priority.
+# Extensionless, slash-free angle includes are treated as standard C++ headers.
+IncludeBlocks: Regroup
+SortIncludes: CaseSensitive
+IncludeCategories:
+  - Regex: '^"'
+    Priority: 1
+  - Regex: '^<c(assert|complex|ctype|errno|fenv|float|inttypes|iso646|limits|locale|math|setjmp|signal|stdalign|stdarg|stdbool|stddef|stdint|stdio|stdlib|string|tgmath|time|uchar|wchar|wctype)>$'
+    Priority: 3
+  - Regex: '^<[^/.]+>$'
+    Priority: 2
+  - Regex: '^<'
+    Priority: 4
+
+# The guide specifies no line-length limit. Keep existing code line breaks and
+# normalize comment indentation without imposing an arbitrary wrapping width.
+ColumnLimit: 0
+ReflowComments: true
+AlignTrailingComments: true
+SpacesBeforeTrailingComments: 2
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+InsertNewlineAtEOF: true

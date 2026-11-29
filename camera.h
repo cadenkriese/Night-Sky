@@ -25,9 +25,10 @@ public:
      * @brief sets the pitch, the values are clamped to the range -π/2 to π/2
      */
     void setPitch(float);
+
 private:
     float _yaw;
     float _pitch;
 };
 
-#endif // CAMERA_H
+#endif  // CAMERA_H

@@ -8,6 +8,7 @@ public:
     float getAzimuth() const;
     float getMagnitude() const;
     float getTemperature() const;
+
 private:
     const float _ALTITUDE;
     const float _AZIMUTH;
@@ -15,4 +16,4 @@ private:
     const float _TEMPERATURE;
 };
 
-#endif // RENDERABLE_STAR_H
+#endif  // RENDERABLE_STAR_H

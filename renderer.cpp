@@ -1,22 +1,22 @@
 #include "renderer.h"
 
+#include "camera.h"
+#include "input_helper.h"
+
 #include <iostream>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-#include <glm/glm.hpp>
-#include <glm/ext/matrix_clip_space.hpp>
-#include <glm/gtc/type_ptr.hpp>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
-
-#include "input_helper.h"
-#include "camera.h"
+#include <glm/ext/matrix_clip_space.hpp>
+#include <glm/glm.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 using namespace std;
 
-const float VERTICAL_FOV = 45.f; // In degrees
+const float VERTICAL_FOV = 45.f;  // In degrees
 
 Renderer::Renderer(SDL_Window* window, const size_t MAX_STARS) : _window(window) {
     SDL_GetWindowSizeInPixels(window, &_viewportWidth, &_viewportHeight);
@@ -24,16 +24,16 @@ Renderer::Renderer(SDL_Window* window, const size_t MAX_STARS) : _window(window)
     makeShaderProgram();
     makeBuffers(MAX_STARS);
     loadTemperatureLUT();
-    glEnable(GL_FRAMEBUFFER_SRGB);   // Use sRGB color space in OpenGL
-    glEnable(GL_PROGRAM_POINT_SIZE); // Allow modifying point size from vertex shader
-    glEnable(GL_BLEND);              // Enable blending to let overlapping stars accumulate light
-    glBlendFunc(GL_ONE, GL_ONE);     // Even (1:1) blending
+    glEnable(GL_FRAMEBUFFER_SRGB);    // Use sRGB color space in OpenGL
+    glEnable(GL_PROGRAM_POINT_SIZE);  // Allow modifying point size from vertex shader
+    glEnable(GL_BLEND);               // Enable blending to let overlapping stars accumulate light
+    glBlendFunc(GL_ONE, GL_ONE);      // Even (1:1) blending
 }
 
 Renderer::~Renderer() {
     glDeleteBuffers(1, &_vertexBufferObject);
     glDeleteVertexArrays(1, &_vertexArrayObject);
-    glUseProgram(0); // Stop using the program before deleting it
+    glUseProgram(0);  // Stop using the program before deleting it
     glDeleteProgram(_shaderProgram);
 }
 
@@ -78,7 +78,7 @@ unsigned int Renderer::compileShader(string file, GLenum type) const {
     int success;
     char infoLog[512];
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
-    if(!success) {
+    if (!success) {
         glGetShaderInfoLog(shader, 512, NULL, infoLog);
         throw runtime_error("Shader compilation failed: " + string(infoLog));
     }
@@ -99,7 +99,7 @@ void Renderer::makeShaderProgram() {
     int success;
     char infoLog[512];
     glGetProgramiv(_shaderProgram, GL_LINK_STATUS, &success);
-    if(!success) {
+    if (!success) {
         glGetProgramInfoLog(_shaderProgram, 512, NULL, infoLog);
         throw runtime_error("Shader program creation failed: " + string(infoLog));
     }
@@ -119,25 +119,25 @@ void Renderer::makeBuffers(const size_t MAX_STARS) {
     glBufferData(GL_ARRAY_BUFFER, (long) (MAX_STARS * sizeof(RenderableStar)), NULL, GL_STATIC_DRAW);
 
     // Vertex buffer structure
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(RenderableStar), (void*) 0);                   // Altitude & Azimuth
-    glVertexAttribPointer(1, 1, GL_FLOAT, GL_FALSE, sizeof(RenderableStar), (void*) (2 * sizeof(float))); // Magnitude
-    glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, sizeof(RenderableStar), (void*) (3 * sizeof(float))); // Color
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(RenderableStar), (void*) 0);                    // Altitude & Azimuth
+    glVertexAttribPointer(1, 1, GL_FLOAT, GL_FALSE, sizeof(RenderableStar), (void*) (2 * sizeof(float)));  // Magnitude
+    glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, sizeof(RenderableStar), (void*) (3 * sizeof(float)));  // Color
 
-    glEnableVertexAttribArray(0); 
-    glEnableVertexAttribArray(1); 
+    glEnableVertexAttribArray(0);
+    glEnableVertexAttribArray(1);
     glEnableVertexAttribArray(2);
 }
 
 void Renderer::loadTemperatureLUT() {
     // The Temperature LUT is a look up table of RGB values corresponding to
-    // radiation from a black body at 1,000ºK to 30,000ºK generated using code 
+    // radiation from a black body at 1,000ºK to 30,000ºK generated using code
     // adapted from Dr. Dan Bruton, http://www.midnightkite.com/color.html
     SDL_Surface* lut = SDL_LoadPNG("TemperatureLUT.png");
 
     if (lut == nullptr) {
         throw runtime_error("SDL_LoadPNG() error: " + string(SDL_GetError()));
     }
-    
+
     _temperatureLUTTexture = 0;
     glGenTextures(1, &_temperatureLUTTexture);
     glBindTexture(GL_TEXTURE_2D, _temperatureLUTTexture);

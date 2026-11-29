@@ -1,7 +1,9 @@
 #include "input_helper.h"
 
+#include "location.h"
+#include "star.h"
+
 #include <chrono>
-#include <ctime>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -10,8 +12,7 @@
 #include <string>
 #include <vector>
 
-#include "location.h"
-#include "star.h"
+#include <ctime>
 
 using namespace std;
 
@@ -19,24 +20,24 @@ vector<string> InputHelper::tokenizeString(const string& STR, const char& DELIMI
     vector<string> result;
     size_t tokenStart = 0;
     size_t currentDeliminator = STR.find(DELIMINATOR);
-    
+
     while (currentDeliminator != string::npos) {
         result.push_back(STR.substr(tokenStart, currentDeliminator - tokenStart));
         tokenStart = currentDeliminator + 1;
         currentDeliminator = STR.find(DELIMINATOR, tokenStart);
     }
-    
+
     // Add the last token that the while loop misses
     result.push_back(STR.substr(tokenStart, string::npos));
-    
+
     return result;
 }
 
 bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITIVE_DIRECTION, const char NEGATIVE_DIRECTION, double& output) {
     if (INPUT.size() < 2) {
-        return false; // Need at least one number and letter
+        return false;  // Need at least one number and letter
     }
-    
+
     char direction = INPUT.back();
     double sign;
     if (direction == POSITIVE_DIRECTION) {
@@ -46,7 +47,7 @@ bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITI
     } else {
         return false;
     }
-    
+
     string coordinateStr = INPUT.substr(0, INPUT.size() - 1);
     try {
         size_t parsedCharCount = 0;
@@ -72,11 +73,11 @@ bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITI
 vector<Star> InputHelper::loadStarsFromCSV(const string& fileName) {
     vector<Star> stars;
     ifstream dataIn(fileName);
-    
+
     if (dataIn.fail()) {
         throw runtime_error("Could not load stars from file: " + fileName);
     }
-    
+
     string firstLine;
     getline(dataIn, firstLine);
     const vector<string> firstLineTokens = tokenizeString(firstLine, ',');
@@ -91,7 +92,7 @@ vector<Star> InputHelper::loadStarsFromCSV(const string& fileName) {
     } else if (firstLineTokens[4] != "bp_rp") {
         throw runtime_error("invalid or missing bp_rp column in " + fileName + " \"" + firstLineTokens[4] + "\"");
     }
-    
+
     string currentLine;
     while (getline(dataIn, currentLine)) {
         vector<string> tokens = tokenizeString(currentLine, ',');
@@ -100,17 +101,17 @@ vector<Star> InputHelper::loadStarsFromCSV(const string& fileName) {
         double declination = stod(tokens[2]);
         double magnitude = stod(tokens[3]);
         double color = stod(tokens[4]);
-        
+
         Star star(sourceId, rightAscension, declination, magnitude, color);
         stars.push_back(star);
     }
-    
+
     return stars;
 }
 
 string InputHelper::readFile(const string& fileName) {
     ifstream dataIn(fileName);
-    
+
     if (dataIn.fail()) {
         throw runtime_error("Could not load file: " + fileName);
     }
@@ -128,7 +129,7 @@ Location InputHelper::promptForLocation() {
     string input;
     double latitude;
     double longitude;
-    
+
     while (true) {
         cout << "Enter a latitude and longitude in the form 39.74974N 105.22252W > ";
         if (!getline(cin, input)) {
@@ -138,17 +139,17 @@ Location InputHelper::promptForLocation() {
 
         vector<string> tokens = tokenizeString(input, ' ');
         if (tokens.size() != 2) {
-            continue; // Require exactly two arguments separated by a space
+            continue;  // Require exactly two arguments separated by a space
         }
 
         // If parsing fails, try again.
         if (!parseLocationCoordinate(tokens[0], 'N', 'S', latitude)) {
-            continue; 
+            continue;
         }
         if (!parseLocationCoordinate(tokens[1], 'E', 'W', longitude)) {
             continue;
         }
-        
+
         return Location(latitude, longitude);
     }
 }
@@ -158,17 +159,16 @@ chrono::system_clock::time_point InputHelper::promptForTime() {
     string currentLine;
     cout << "Enter a date and time in your timezone (YYYY-mm-dd HH:MM) > ";
     while (getline(cin, currentLine)) {
-        istringstream currentLineStream( currentLine );
+        istringstream currentLineStream(currentLine);
         currentLineStream >> get_time(&tm, "%Y-%m-%d %H:%M");
 
         if (currentLineStream.fail()) {
             cout << "Enter a date and time in your timezone (YYYY-mm-dd HH:MM) > ";
-        } else { // Success
-           return chrono::system_clock::from_time_t(mktime(&tm));
+        } else {  // Success
+            return chrono::system_clock::from_time_t(mktime(&tm));
         }
-
     }
-    
+
     cout << endl;
     throw std::runtime_error("Input ended");
 }
