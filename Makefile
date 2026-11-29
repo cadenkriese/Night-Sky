@@ -87,7 +87,10 @@ submission:
 .PHONY: all clean depend submission
 
 # DEPENDENCIES
-main.o: main.cpp input_helper.h star.h renderer.h
-input_helper.o: input_helper.cpp input_helper.h star.h
-star.o: star.cpp star.h
-renderer.o: renderer.cpp renderer.h
+camera.o: camera.cpp camera.h
+input_helper.o: input_helper.cpp input_helper.h location.h star.h renderable_star.h
+location.o: location.cpp location.h
+main.o: main.cpp camera.h input_helper.h location.h star.h renderable_star.h renderer.h
+renderable_star.o: renderable_star.cpp renderable_star.h
+renderer.o: renderer.cpp renderer.h camera.h renderable_star.h input_helper.h location.h star.h
+star.o: star.cpp star.h location.h renderable_star.h

@@ -39,7 +39,7 @@ public:
     std::chrono::system_clock::time_point promptForTime();
 
     /**
-     * @brief loads the given path and parses it as a CSV with columns source_id,ra,dec
+     * @brief loads the given path and parses it as a CSV with columns source_id,ra,dec,phot_g_mean_mag,bp_rp
      */
     std::vector<Star> loadStarsFromCSV(const std::string&);
 

@@ -81,26 +81,26 @@ vector<Star> InputHelper::loadStarsFromCSV(const string& fileName) {
     string firstLine;
     getline(dataIn, firstLine);
     const vector<string> firstLineTokens = tokenizeString(firstLine, ',');
-    if (firstLineTokens[0] != "source_id") {
-        throw runtime_error("invalid or missing source_id column in " + fileName + " \"" + firstLineTokens[0] + "\"");
-    } else if (firstLineTokens[1] != "ra") {
-        throw runtime_error("invalid or missing ra column in " + fileName + " \"" + firstLineTokens[1] + "\"");
-    } else if (firstLineTokens[2] != "dec") {
-        throw runtime_error("invalid or missing dec column in " + fileName + " \"" + firstLineTokens[2] + "\"");
-    } else if (firstLineTokens[3] != "phot_g_mean_mag") {
-        throw runtime_error("invalid or missing phot_g_mean_mag column in " + fileName + " \"" + firstLineTokens[3] + "\"");
-    } else if (firstLineTokens[4] != "bp_rp") {
-        throw runtime_error("invalid or missing bp_rp column in " + fileName + " \"" + firstLineTokens[4] + "\"");
+    if (firstLineTokens.at(0) != "source_id") {
+        throw runtime_error("invalid or missing source_id column in " + fileName + " \"" + firstLineTokens.at(0) + "\"");
+    } else if (firstLineTokens.at(1) != "ra") {
+        throw runtime_error("invalid or missing ra column in " + fileName + " \"" + firstLineTokens.at(1) + "\"");
+    } else if (firstLineTokens.at(2) != "dec") {
+        throw runtime_error("invalid or missing dec column in " + fileName + " \"" + firstLineTokens.at(2) + "\"");
+    } else if (firstLineTokens.at(3) != "phot_g_mean_mag") {
+        throw runtime_error("invalid or missing phot_g_mean_mag column in " + fileName + " \"" + firstLineTokens.at(3) + "\"");
+    } else if (firstLineTokens.at(4) != "bp_rp") {
+        throw runtime_error("invalid or missing bp_rp column in " + fileName + " \"" + firstLineTokens.at(4) + "\"");
     }
 
     string currentLine;
     while (getline(dataIn, currentLine)) {
         vector<string> tokens = tokenizeString(currentLine, ',');
-        size_t sourceId = stoull(tokens[0]);
-        double rightAscension = stod(tokens[1]);
-        double declination = stod(tokens[2]);
-        double magnitude = stod(tokens[3]);
-        double color = stod(tokens[4]);
+        size_t sourceId = stoull(tokens.at(0));
+        double rightAscension = stod(tokens.at(1));
+        double declination = stod(tokens.at(2));
+        double magnitude = stod(tokens.at(3));
+        double color = stod(tokens.at(4));
 
         Star star(sourceId, rightAscension, declination, magnitude, color);
         stars.push_back(star);

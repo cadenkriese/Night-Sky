@@ -18,8 +18,8 @@ using namespace std;
 
 const float VERTICAL_FOV = 45.f;  // In degrees
 
-Renderer::Renderer(SDL_Window* window, const size_t MAX_STARS) : _window(window) {
-    SDL_GetWindowSizeInPixels(window, &_viewportWidth, &_viewportHeight);
+Renderer::Renderer(SDL_Window* pWindow, const size_t MAX_STARS) : _window(pWindow) {
+    SDL_GetWindowSizeInPixels(pWindow, &_viewportWidth, &_viewportHeight);
 
     makeShaderProgram();
     makeBuffers(MAX_STARS);
@@ -69,10 +69,10 @@ void Renderer::resizeViewport() {
 unsigned int Renderer::compileShader(string file, GLenum type) const {
     InputHelper inputHelper;
     const string shaderSource = inputHelper.readFile(file);
-    const char* shaderSourceCStr = shaderSource.c_str();
+    const char* pShaderSourceCStr = shaderSource.c_str();
     unsigned int shader;
     shader = glCreateShader(type);
-    glShaderSource(shader, 1, &shaderSourceCStr, NULL);
+    glShaderSource(shader, 1, &pShaderSourceCStr, NULL);
     glCompileShader(shader);
 
     int success;
@@ -132,9 +132,9 @@ void Renderer::loadTemperatureLUT() {
     // The Temperature LUT is a look up table of RGB values corresponding to
     // radiation from a black body at 1,000ºK to 30,000ºK generated using code
     // adapted from Dr. Dan Bruton, http://www.midnightkite.com/color.html
-    SDL_Surface* lut = SDL_LoadPNG("TemperatureLUT.png");
+    SDL_Surface* pLUT = SDL_LoadPNG("TemperatureLUT.png");
 
-    if (lut == nullptr) {
+    if (pLUT == nullptr) {
         throw runtime_error("SDL_LoadPNG() error: " + string(SDL_GetError()));
     }
 
@@ -152,7 +152,7 @@ void Renderer::loadTemperatureLUT() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, lut->w, lut->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, lut->pixels);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, pLUT->w, pLUT->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pLUT->pixels);
 
-    SDL_DestroySurface(lut);
+    SDL_DestroySurface(pLUT);
 }

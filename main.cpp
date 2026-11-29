@@ -17,7 +17,7 @@ using namespace std;
 
 const float MOUSE_SENSITIVITY = 0.003f;
 
-void makeWindowWithOpenGL(SDL_Window*& window, SDL_GLContext& glContext) {
+void makeWindowWithOpenGL(SDL_Window*& pWindow, SDL_GLContext& glContext) {
     // Set OpenGL version to 3.3 Core Profile
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
@@ -31,19 +31,19 @@ void makeWindowWithOpenGL(SDL_Window*& window, SDL_GLContext& glContext) {
     float displayScale = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
     // Create a window with SDL
     SDL_WindowFlags windowFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
-    window = SDL_CreateWindow("Night Sky", (int) (1280 * displayScale), (int) (720 * displayScale), windowFlags);
-    if (window == nullptr) {
+    pWindow = SDL_CreateWindow("Night Sky", (int) (1280 * displayScale), (int) (720 * displayScale), windowFlags);
+    if (pWindow == nullptr) {
         throw runtime_error("SDL_CreateWindow() error: " + string(SDL_GetError()));
     }
-    glContext = SDL_GL_CreateContext(window);
+    glContext = SDL_GL_CreateContext(pWindow);
     if (glContext == nullptr) {
         throw runtime_error("SDL_CreateContext() error: " + string(SDL_GetError()));
     }
 
-    SDL_GL_MakeCurrent(window, glContext);
+    SDL_GL_MakeCurrent(pWindow, glContext);
     SDL_GL_SetSwapInterval(1);  // Enable vsync
-    SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
-    SDL_ShowWindow(window);
+    SDL_SetWindowPosition(pWindow, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+    SDL_ShowWindow(pWindow);
 }
 
 int main() try {
@@ -71,11 +71,11 @@ int main() try {
     }
 
     // Make a window
-    SDL_Window* window;
+    SDL_Window* pWindow;
     SDL_GLContext glContext;
-    makeWindowWithOpenGL(window, glContext);
+    makeWindowWithOpenGL(pWindow, glContext);
 
-    Renderer renderer(window, stars.size());
+    Renderer renderer(pWindow, stars.size());
     Camera camera;
     bool relativeMouseMode = false;  // Is the mouse captured and being used to control the camera
 
@@ -97,11 +97,11 @@ int main() try {
             }
             if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
                 relativeMouseMode = !relativeMouseMode;
-                SDL_SetWindowRelativeMouseMode(window, relativeMouseMode);
+                SDL_SetWindowRelativeMouseMode(pWindow, relativeMouseMode);
             }
             if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE) {
                 relativeMouseMode = false;
-                SDL_SetWindowRelativeMouseMode(window, relativeMouseMode);
+                SDL_SetWindowRelativeMouseMode(pWindow, relativeMouseMode);
             }
             if (event.type == SDL_EVENT_MOUSE_MOTION && relativeMouseMode) {
                 camera.setYaw(camera.getYaw() + MOUSE_SENSITIVITY * event.motion.xrel);
@@ -110,7 +110,7 @@ int main() try {
         }
 
         // Skip drawing when the window is minimized
-        if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED) {
+        if (SDL_GetWindowFlags(pWindow) & SDL_WINDOW_MINIMIZED) {
             SDL_Delay(10);
             continue;
         }
@@ -121,7 +121,7 @@ int main() try {
 
     // Cleanup
     SDL_GL_DestroyContext(glContext);
-    SDL_DestroyWindow(window);
+    SDL_DestroyWindow(pWindow);
     SDL_Quit();
 
     return 0;
@@ -135,5 +135,8 @@ int main() try {
     // The CSV loading conversions throw an invalid argument
     // for malformed CSV data
     cerr << "Invalid argument in CSV data: " << error.what() << endl;
+    return 1;
+} catch (const out_of_range& error) {
+    cerr << "Invalid format of CSV data: " << error.what() << endl;
     return 1;
 }
