@@ -69,7 +69,7 @@ int main() {
     makeWindowWithOpenGL(window, glContext);
     // TODO handle exceptions
 
-    Renderer renderer(window);
+    Renderer renderer(window, stars.size());
     Camera camera;
     bool relativeMouseMode = false; // Is the mouse captured and being used to control the camera
     

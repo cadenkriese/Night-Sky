@@ -5,7 +5,7 @@ PROBLEM DESCRIPTION
 Night Sky takes a latitude, longitude, date, and time as input and renders the stars in the night sky as seen at that location and time. It reads star positions from a data file that I exported from the GAIA satellite Data Release 3 (DR3).
 
 PROGRAM DOCUMENTATION
-To run Night Sky, simply build with make and run the resulting executable. The dependencies for Windows are bundled in the dependencies folder. glm and stb_image are header only dependencies, whereas SDL3 has DLLs. For Mac and Linux, it is assumed that SDL3 has been installed with Homebrew (https://brew.sh).
+To run Night Sky, simply build with make and run the resulting executable. There are three dependencies, SDL3 OpenGL, and OpenGL Math (glm). glm is a header only library which is included in the dependencies folder. Official SDL3 DLLs for Windows are also in the dependencies folder. For Mac and Linux, it is assumed that SDL3 has been installed with Homebrew (https://brew.sh).
 
 When executing the program, you will be prompted to enter a location and a date and time. The location should be a latitude followed by a letter for the cardinal direction, then a longitude followed by a letter for the cardinal direction. For example, "39.74974N 105.22252W" without quotation marks.
 The date and time should be specified in year-month-day hour:second with a 24 hour format for the time. For example, 2026-12-24 22:00 or 2027-1-1 00:00.

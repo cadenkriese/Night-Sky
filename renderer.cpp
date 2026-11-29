@@ -17,11 +17,11 @@ using namespace std;
 
 const float VERTICAL_FOV = 45.f; // In degrees
 
-Renderer::Renderer(SDL_Window* window) : _window(window) {
+Renderer::Renderer(SDL_Window* window, const size_t MAX_STARS) : _window(window) {
     SDL_GetWindowSizeInPixels(window, &_viewportWidth, &_viewportHeight);
 
     makeShaderProgram();
-    makeBuffers();
+    makeBuffers(MAX_STARS);
     glEnable(GL_PROGRAM_POINT_SIZE); // Allow modifying point size from vertex shader
     glEnable(GL_BLEND);              // Enable blending to let overlapping stars accumulate light
     glBlendFunc(GL_ONE, GL_ONE);     // Even (1:1) blending
@@ -106,18 +106,17 @@ void Renderer::makeShaderProgram() {
     glDeleteShader(fragmentShader);
 }
 
-void Renderer::makeBuffers() {
+void Renderer::makeBuffers(const size_t MAX_STARS) {
     glGenBuffers(1, &_vertexBufferObject);
     glBindBuffer(GL_ARRAY_BUFFER, _vertexBufferObject);
 
     glGenVertexArrays(1, &_vertexArrayObject);
     glBindVertexArray(_vertexArrayObject);
 
-    // TODO 6,764 is a hardcoded count from csv
-    glBufferData(GL_ARRAY_BUFFER, (long) (6764 * sizeof(RenderableStar)), NULL, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, (long) (MAX_STARS * sizeof(RenderableStar)), NULL, GL_STATIC_DRAW);
 
     // Vertex buffer structure
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(RenderableStar), (void*) 0);               // Altitude & Azimuth
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(RenderableStar), (void*) 0);                   // Altitude & Azimuth
     glVertexAttribPointer(1, 1, GL_FLOAT, GL_FALSE, sizeof(RenderableStar), (void*) (2 * sizeof(float))); // Magnitude
     glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, sizeof(RenderableStar), (void*) (3 * sizeof(float))); // Color
 

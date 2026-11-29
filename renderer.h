@@ -13,8 +13,10 @@
 
 class Renderer {
 public:
-    Renderer(SDL_Window*);
+    Renderer(SDL_Window*, const size_t MAX_STARS);
     ~Renderer();
+    // Only one renderer instance is needed
+    // so it does not need to be copied around
     Renderer(const Renderer&) = delete;
     Renderer& operator=(const Renderer&) = delete;
     
@@ -41,6 +43,6 @@ private:
 
     unsigned int compileShader(std::string, GLenum);
     void makeShaderProgram();
-    void makeBuffers();
+    void makeBuffers(const size_t);
 };
 #endif // RENDERER_H
