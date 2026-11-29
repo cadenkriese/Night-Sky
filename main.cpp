@@ -38,6 +38,8 @@ void makeWindowWithOpenGL(SDL_Window*& window, SDL_GLContext& glContext) {
     SDL_ShowWindow(window);
 }
 
+// TODO run through all the todos, run clang-format
+
 int main() {
     // Set up SDL
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {

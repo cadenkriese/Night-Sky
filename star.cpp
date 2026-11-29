@@ -32,7 +32,7 @@ RenderableStar Star::getRenderableStar(const Location& LOCATION, const chrono::s
     // Avoid negative times for dates before Jan 1, 2000
     greenwichMeanSiderealTime = greenwichMeanSiderealTime < 0 ? greenwichMeanSiderealTime + 24.0 : greenwichMeanSiderealTime;
     
-    // Local hour angle and Altitude equations from "Computing Altitude and Azimuth from Greenwich Apparent Sidereal Time"
+    // Local hour angle, altitude and azimuth equations from "Computing Altitude and Azimuth from Greenwich Apparent Sidereal Time"
     // Astronomical Applications Department, U.S. Naval Observatory
     // https://aa.usno.navy.mil/faq/alt_az
     double localHourAngle = greenwichMeanSiderealTime * 15.0 - _rightAscension + LOCATION.getLongitude();
