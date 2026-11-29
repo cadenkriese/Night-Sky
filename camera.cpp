@@ -20,7 +20,7 @@ float Camera::getYaw() const {
 }
 
 void Camera::setYaw(float yaw) {
-    _yaw = fmod(yaw, 2.f * (float) M_PI);
+    _yaw = std::fmod(yaw, 2.f * (float) M_PI);
 }
 
 float Camera::getPitch() const {

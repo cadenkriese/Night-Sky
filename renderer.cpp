@@ -1,7 +1,5 @@
 #include "renderer.h"
 
-#define GL_GLEXT_PROTOTYPES
-
 #include <iostream>
 #include <stdexcept>
 #include <string>

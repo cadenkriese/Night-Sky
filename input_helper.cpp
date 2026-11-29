@@ -95,7 +95,6 @@ vector<Star> InputHelper::loadStarsFromCSV(const string& fileName) {
     string currentLine;
     while (getline(dataIn, currentLine)) {
         vector<string> tokens = tokenizeString(currentLine, ',');
-        // TODO consider try catch
         size_t sourceId = stoull(tokens[0]);
         double rightAscension = stod(tokens[1]);
         double declination = stod(tokens[2]);
