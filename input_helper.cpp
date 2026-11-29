@@ -1,10 +1,12 @@
 #include "input_helper.h"
 
-#include <cassert>
 #include <chrono>
 #include <ctime>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
+#include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -30,7 +32,6 @@ vector<string> InputHelper::tokenizeString(const string& STR, const char& DELIMI
     return result;
 }
 
-// TODO consider migrating into Location and better handling multiple whitespaces
 bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITIVE_DIRECTION, const char NEGATIVE_DIRECTION, double& output) {
     if (INPUT.size() < 2) {
         return false; // Need at least one number and letter
@@ -63,7 +64,7 @@ bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITI
 
         output = sign * coordinate;
         return true;
-    } catch (exception exc) {
+    } catch (...) {
         return false;
     }
 }
@@ -73,23 +74,28 @@ vector<Star> InputHelper::loadStarsFromCSV(const string& fileName) {
     ifstream dataIn(fileName);
     
     if (dataIn.fail()) {
-        cerr << "Invalid file path: " << fileName;
-        return stars;
+        throw runtime_error("Could not load stars from file: " + fileName);
     }
     
     string firstLine;
     getline(dataIn, firstLine);
     const vector<string> firstLineTokens = tokenizeString(firstLine, ',');
-    // TODO use exceptions
-    assert(firstLineTokens[0] == "source_id");
-    assert(firstLineTokens[1] == "ra");
-    assert(firstLineTokens[2] == "dec");
-    assert(firstLineTokens[3] == "phot_g_mean_mag");
-    assert(firstLineTokens[4] == "bp_rp");
+    if (firstLineTokens[0] != "source_id") {
+        throw runtime_error("invalid or missing source_id column in " + fileName + " \"" + firstLineTokens[0] + "\"");
+    } else if (firstLineTokens[1] != "ra") {
+        throw runtime_error("invalid or missing ra column in " + fileName + " \"" + firstLineTokens[1] + "\"");
+    } else if (firstLineTokens[2] != "dec") {
+        throw runtime_error("invalid or missing dec column in " + fileName + " \"" + firstLineTokens[2] + "\"");
+    } else if (firstLineTokens[3] != "phot_g_mean_mag") {
+        throw runtime_error("invalid or missing phot_g_mean_mag column in " + fileName + " \"" + firstLineTokens[3] + "\"");
+    } else if (firstLineTokens[4] != "bp_rp") {
+        throw runtime_error("invalid or missing bp_rp column in " + fileName + " \"" + firstLineTokens[4] + "\"");
+    }
     
     string currentLine;
     while (getline(dataIn, currentLine)) {
         vector<string> tokens = tokenizeString(currentLine, ',');
+        // TODO consider try catch
         size_t sourceId = stoull(tokens[0]);
         double rightAscension = stod(tokens[1]);
         double declination = stod(tokens[2]);
@@ -107,8 +113,7 @@ string InputHelper::readFile(const string& fileName) {
     ifstream dataIn(fileName);
     
     if (dataIn.fail()) {
-        cerr << "Invalid file path: " << fileName;
-        return "";
+        throw runtime_error("Could not load file: " + fileName);
     }
 
     string output;
@@ -127,45 +132,44 @@ Location InputHelper::promptForLocation() {
     
     while (true) {
         cout << "Enter a latitude and longitude in the form 39.74974N 105.22252W > ";
-        if (getline(cin, input)) {
-            vector<string> tokens = tokenizeString(input, ' ');
-            if (tokens.size() != 2) {
-                continue; // Require exactly two arguments separated by a space
-            }
+        if (!getline(cin, input)) {
+            cout << endl;
+            throw std::runtime_error("Input ended");
+        }
 
-            // If parsing fails, try again.
-            if (!parseLocationCoordinate(tokens[0], 'N', 'S', latitude)) {
-                continue; 
-            }
-            if (!parseLocationCoordinate(tokens[1], 'E', 'W', longitude)) {
-                continue;
-            }
-            
-            return Location(latitude, longitude);
+        vector<string> tokens = tokenizeString(input, ' ');
+        if (tokens.size() != 2) {
+            continue; // Require exactly two arguments separated by a space
+        }
+
+        // If parsing fails, try again.
+        if (!parseLocationCoordinate(tokens[0], 'N', 'S', latitude)) {
+            continue; 
+        }
+        if (!parseLocationCoordinate(tokens[1], 'E', 'W', longitude)) {
+            continue;
         }
         
-        cin.clear();
-        int badChar; // clear out rest of input line
-        do {
-            badChar = cin.get(); 
-        } while(badChar != '\n');
+        return Location(latitude, longitude);
     }
 }
 
 chrono::system_clock::time_point InputHelper::promptForTime() {
     tm tm{};
-    while (true) {
-        cout << "Enter a date and time in your timezone (YYYY-mm-dd HH:MM) > ";
-        if (cin >> get_time(&tm, "%Y-%m-%d %H:%M") && !cin.fail()) {
-            break;
+    string currentLine;
+    cout << "Enter a date and time in your timezone (YYYY-mm-dd HH:MM) > ";
+    while (getline(cin, currentLine)) {
+        istringstream currentLineStream( currentLine );
+        currentLineStream >> get_time(&tm, "%Y-%m-%d %H:%M");
+
+        if (currentLineStream.fail()) {
+            cout << "Enter a date and time in your timezone (YYYY-mm-dd HH:MM) > ";
+        } else { // Success
+           return chrono::system_clock::from_time_t(mktime(&tm));
         }
-        
-        cin.clear();
-        int badChar; // clear out rest of input line
-        do {
-            badChar = cin.get(); 
-        } while(badChar != '\n');
+
     }
     
-    return chrono::system_clock::from_time_t(mktime(&tm));
+    cout << endl;
+    throw std::runtime_error("Input ended");
 }

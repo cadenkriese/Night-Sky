@@ -22,11 +22,11 @@ public:
      */
     RenderableStar getRenderableStar(const Location& LOCATION, const std::chrono::system_clock::time_point& TIME) const;
     
-    size_t getSourceID() const;
+    std::size_t getSourceID() const;
     double getRightAscension() const;
     double getDeclination() const;
 private:
-    size_t _sourceId;
+    std::size_t _sourceId;
     double _rightAscension;
     double _declination;
     double _magnitude;

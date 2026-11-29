@@ -1,10 +1,17 @@
+#include <chrono>
 #include <iostream>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 #include <SDL3/SDL.h>
 
-#include "input_helper.h"
-#include "renderer.h"
 #include "camera.h"
+#include "location.h"
+#include "input_helper.h"
+#include "renderable_star.h"
+#include "renderer.h"
+#include "star.h"
 
 using namespace std;
 
@@ -17,21 +24,22 @@ void makeWindowWithOpenGL(SDL_Window*& window, SDL_GLContext& glContext) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
 
+    // Use sRGB color space
+    SDL_GL_SetAttribute(SDL_GL_FRAMEBUFFER_SRGB_CAPABLE, 1);
+    
     // Handle scaling for high resolution displays
     float displayScale = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
     // Create a window with SDL
     SDL_WindowFlags windowFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
     window = SDL_CreateWindow("Night Sky", (int)(1280 * displayScale), (int)(720 * displayScale), windowFlags);
     if (window == nullptr) {
-        printf("Error: SDL_CreateWindow(): %s\n", SDL_GetError());
-        // TODO exception
+        throw runtime_error("SDL_CreateWindow() error: " + string(SDL_GetError()));
     }
     glContext = SDL_GL_CreateContext(window);
     if (glContext == nullptr) {
-        printf("Error: SDL_GL_CreateContext(): %s\n", SDL_GetError());
-        // TODO exception
+        throw runtime_error("SDL_CreateContext() error: " + string(SDL_GetError()));
     }
-
+    
     SDL_GL_MakeCurrent(window, glContext);
     SDL_GL_SetSwapInterval(1); // Enable vsync
     SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
@@ -40,19 +48,20 @@ void makeWindowWithOpenGL(SDL_Window*& window, SDL_GLContext& glContext) {
 
 // TODO run through all the todos, run clang-format
 
-int main() {
+int main() try {
     // Set up SDL
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
-        printf("Error: SDL_Init(): %s\n", SDL_GetError());
+        cerr << "SDL_Init() error: " << SDL_GetError() << endl;
         return 1;
     }
-
+    
     // Prompt for input
     InputHelper ioHelper;
     Location location = ioHelper.promptForLocation();
     chrono::system_clock::time_point time = ioHelper.promptForTime();
+    // Load star positions from data file
     vector<Star> stars = ioHelper.loadStarsFromCSV("gaiadr3.csv");
-
+    
     // Convert stars to renderable ones, filter for stars above the horizon (altitude of 0º)
     vector<RenderableStar> visibleStars;
     
@@ -62,13 +71,12 @@ int main() {
             visibleStars.push_back(renderableStar);
         }
     }
-
+    
     // Make a window
     SDL_Window* window;
     SDL_GLContext glContext;
     makeWindowWithOpenGL(window, glContext);
-    // TODO handle exceptions
-
+    
     Renderer renderer(window, stars.size());
     Camera camera;
     bool relativeMouseMode = false; // Is the mouse captured and being used to control the camera
@@ -102,21 +110,28 @@ int main() {
                 camera.setPitch(camera.getPitch() - MOUSE_SENSITIVITY * event.motion.yrel);
             }
         }
-
+        
         // Skip drawing when the window is minimized
         if (SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED) {
             SDL_Delay(10);
             continue;
         }
-
+        
         // Draw
         renderer.draw(visibleStars, camera);
     }
-
+    
     // Cleanup
     SDL_GL_DestroyContext(glContext);
     SDL_DestroyWindow(window);
     SDL_Quit();
-
+    
     return 0;
+} catch (const runtime_error& error) {
+    // makeWindowWithOpenGL() and some methods in Renderer 
+    // can throw runtime errors, which all get caught here
+    // and terminate the program
+    cerr << error.what() << endl;
+    return 1;
 }
+

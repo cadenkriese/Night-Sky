@@ -3,6 +3,7 @@
 
 #define GL_GLEXT_PROTOTYPES
 
+#include <string>
 #include <vector>
 
 #include <SDL3/SDL_opengl.h>
@@ -13,7 +14,7 @@
 
 class Renderer {
 public:
-    Renderer(SDL_Window*, const size_t MAX_STARS);
+    Renderer(SDL_Window*, const std::size_t MAX_STARS);
     ~Renderer();
     // Only one renderer instance is needed
     // so it does not need to be copied around
@@ -40,9 +41,11 @@ private:
     unsigned int _vertexBufferObject;
     unsigned int _vertexArrayObject;
     unsigned int _shaderProgram;
+    unsigned int _temperatureLUTTexture;
 
-    unsigned int compileShader(std::string, GLenum);
+    unsigned int compileShader(std::string, GLenum) const;
+    void loadTemperatureLUT();
     void makeShaderProgram();
-    void makeBuffers(const size_t);
+    void makeBuffers(const std::size_t);
 };
 #endif // RENDERER_H

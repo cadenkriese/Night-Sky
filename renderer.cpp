@@ -3,9 +3,12 @@
 #define GL_GLEXT_PROTOTYPES
 
 #include <iostream>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 #include <glm/glm.hpp>
+#include <glm/ext/matrix_clip_space.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
@@ -22,6 +25,8 @@ Renderer::Renderer(SDL_Window* window, const size_t MAX_STARS) : _window(window)
 
     makeShaderProgram();
     makeBuffers(MAX_STARS);
+    loadTemperatureLUT();
+    glEnable(GL_FRAMEBUFFER_SRGB);   // Use sRGB color space in OpenGL
     glEnable(GL_PROGRAM_POINT_SIZE); // Allow modifying point size from vertex shader
     glEnable(GL_BLEND);              // Enable blending to let overlapping stars accumulate light
     glBlendFunc(GL_ONE, GL_ONE);     // Even (1:1) blending
@@ -63,7 +68,7 @@ void Renderer::resizeViewport() {
     SDL_GetWindowSizeInPixels(_window, &_viewportWidth, &_viewportHeight);
 }
 
-unsigned int Renderer::compileShader(string file, GLenum type) {
+unsigned int Renderer::compileShader(string file, GLenum type) const {
     InputHelper inputHelper;
     const string shaderSource = inputHelper.readFile(file);
     const char* shaderSourceCStr = shaderSource.c_str();
@@ -77,7 +82,7 @@ unsigned int Renderer::compileShader(string file, GLenum type) {
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
     if(!success) {
         glGetShaderInfoLog(shader, 512, NULL, infoLog);
-        cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << endl;
+        throw runtime_error("Shader compilation failed: " + string(infoLog));
     }
 
     return shader;
@@ -98,7 +103,7 @@ void Renderer::makeShaderProgram() {
     glGetProgramiv(_shaderProgram, GL_LINK_STATUS, &success);
     if(!success) {
         glGetProgramInfoLog(_shaderProgram, 512, NULL, infoLog);
-        std::cout << "ERROR::SHADER::PROGRAM::CREATION_FAILED\n" << infoLog << std::endl;
+        throw runtime_error("Shader program creation failed: " + string(infoLog));
     }
 
     glUseProgram(_shaderProgram);
@@ -123,4 +128,33 @@ void Renderer::makeBuffers(const size_t MAX_STARS) {
     glEnableVertexAttribArray(0); 
     glEnableVertexAttribArray(1); 
     glEnableVertexAttribArray(2);
+}
+
+void Renderer::loadTemperatureLUT() {
+    // The Temperature LUT is a look up table of RGB values corresponding to
+    // radiation from a black body at 1,000ºK to 30,000ºK generated using code 
+    // adapted from Dr. Dan Bruton, http://www.midnightkite.com/color.html
+    SDL_Surface* lut = SDL_LoadPNG("TemperatureLUT.png");
+
+    if (lut == nullptr) {
+        throw runtime_error("SDL_LoadPNG() error: " + string(SDL_GetError()));
+    }
+    
+    _temperatureLUTTexture = 0;
+    glGenTextures(1, &_temperatureLUTTexture);
+    glBindTexture(GL_TEXTURE_2D, _temperatureLUTTexture);
+
+    // Use linear interpolation to approximate values between pixels
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    // CLAMP_TO_EDGE repeats the outer color infinitely, which causes
+    // stars with a temperature below 1,000ºK or above 30,000ºK to be
+    // the same color as a 1,000ºK or 30,000ºK star, respectively
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, lut->w, lut->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, lut->pixels);
+
+    SDL_DestroySurface(lut);
 }
