@@ -1,5 +1,11 @@
 # Night Sky
 Night Sky is my final project for CSCI 200: Foundations of Programming at the Colorado School of Mines. It takes date, time, latitude and longitude as input, and renders the stars that would be seen at that time and location using OpenGL. 
+<p align="center">
+  <img height="600" alt="A macOS window rendering stars of various colors" src="https://github.com/user-attachments/assets/25d06929-c6f1-4a18-9ca8-789c4e198d2f" />
+  <br>
+  <em>The stars as seen from the center of campus at the Colorado School of Mines on Nov 29, 2026.</em>
+</p>
+
 
 # Compiling
 If on Mac or Linux, install sdl3 with Homebrew: `brew install sdl3`. If on Windows, download a development (devel) release of SDL3 for your system from https://github.com/libsdl-org/SDL/releases, decompress it and place it in the dependencies folder, and name it "sdl3_windows".
