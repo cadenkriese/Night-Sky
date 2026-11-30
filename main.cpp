@@ -49,6 +49,7 @@ void makeWindowWithOpenGL(SDL_Window*& pWindow, SDL_GLContext& glContext) {
 
 int main() try {
     // Set up SDL
+    SDL_SetAppMetadata("Night Sky", "1.0", "codes.caden.night-sky");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
         cerr << "SDL_Init() error: " << SDL_GetError() << endl;
         return 1;
