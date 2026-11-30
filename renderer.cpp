@@ -3,7 +3,6 @@
 #include "camera.h"
 #include "input_helper.h"
 
-#include <iostream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -67,12 +66,11 @@ void Renderer::resizeViewport() {
 }
 
 unsigned int Renderer::compileShader(string file, GLenum type) const {
-    InputHelper inputHelper;
-    const string shaderSource = inputHelper.readFile(file);
-    const char* pShaderSourceCStr = shaderSource.c_str();
+    const string SHADER_SOURCE = InputHelper::readFile(file);
+    const char* pSHADER_SOURCE_C_STR = SHADER_SOURCE.c_str();
     unsigned int shader;
     shader = glCreateShader(type);
-    glShaderSource(shader, 1, &pShaderSourceCStr, NULL);
+    glShaderSource(shader, 1, &pSHADER_SOURCE_C_STR, NULL);
     glCompileShader(shader);
 
     int success;

@@ -13,7 +13,7 @@ private:
     /**
      * @brief Splits a string into substrings using a deliminator
      */
-    std::vector<std::string> tokenizeString(const std::string&, const char&);
+    static std::vector<std::string> tokenizeString(const std::string&, const char&);
 
     /**
      * @brief Parses a location coordinate, like latitude or longitude in degrees, using a trailing letter to indicate the positive direction
@@ -25,28 +25,28 @@ private:
      *
      * @return true for success, false for failure
      */
-    bool parseLocationCoordinate(const std::string& INPUT, const char POSITIVE_DIRECTION, const char NEGATIVE_DIRECTION, double& output);
+    static bool parseLocationCoordinate(const std::string& INPUT, const char POSITIVE_DIRECTION, const char NEGATIVE_DIRECTION, double& output);
 
 public:
     /**
      * @brief Prompts for a location from an input string of the form 39.74974N 105.22252W, for example
      */
-    Location promptForLocation();
+    static Location promptForLocation();
 
     /**
      * @brief Prompts for a time in the format YYYY-mm-dd HH:MM
      */
-    std::chrono::system_clock::time_point promptForTime();
+    static std::chrono::system_clock::time_point promptForTime();
 
     /**
      * @brief loads the given path and parses it as a CSV with columns source_id,ra,dec,phot_g_mean_mag,bp_rp
      */
-    std::vector<Star> loadStarsFromCSV(const std::string&);
+    static std::vector<Star> loadStarsFromCSV(const std::string&);
 
     /**
      * @brief reads the entire file at the given path into a single string
      */
-    std::string readFile(const std::string&);
+    static std::string readFile(const std::string&);
 };
 
 #endif  // INPUT_HELPER_H

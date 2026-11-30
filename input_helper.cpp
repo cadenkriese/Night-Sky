@@ -51,7 +51,7 @@ bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITI
     string coordinateStr = INPUT.substr(0, INPUT.size() - 1);
     try {
         size_t parsedCharCount = 0;
-        double coordinate = stod(coordinateStr, &parsedCharCount);
+        const double COORD = stod(coordinateStr, &parsedCharCount);
 
         // Ensure there aren't any extra random letters in the input
         if (parsedCharCount != coordinateStr.size()) {
@@ -59,11 +59,11 @@ bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITI
         }
 
         // Ensure valid bounds (0-180º before sign is assigned)
-        if (coordinate < 0 || coordinate > 180) {
+        if (COORD < 0 || COORD > 180) {
             return false;
         }
 
-        output = sign * coordinate;
+        output = sign * COORD;
         return true;
     } catch (...) {
         return false;

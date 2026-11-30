@@ -12,7 +12,7 @@ public:
     /**
      * @brief constructs a star with a given source id, right ascension and declination.
      */
-    Star(size_t, double, double, double, double);
+    Star(std::size_t, double, double, double, double);
 
     /**
      * @brief calculates the altitude and azimuth of this star using local sidereal time from the given time and the given latitude and returns it in a RenderableStar.

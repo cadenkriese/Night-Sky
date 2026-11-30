@@ -18,10 +18,10 @@ void main() {
     // So I use cos(θ) instead of sin(θ) (which is how these formulas are usually written)
     // Because sin(90-θ) = cos(θ)
     // x = r * cos(θ) * cos(φ)
-    // y = r * cos(θ)
+    // y = r * sin(θ)
     // z = r * cos(θ) * sin(φ)
     // Where θ is altitude and φ is azimuth. I set r = 1 for convenience.
-    // Also, this follows the glm coordinate system where z is up.
+    // Also, this follows the glm coordinate system where y is up.
     gl_Position = projection * view * vec4(
         cos(position[0])*cos(position[1]), // x
         sin(position[0]),                  // y

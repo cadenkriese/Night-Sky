@@ -1,3 +1,10 @@
+/* CSCI 200: Final Project: Night Sky
+ *
+ * Author: Caden Kriese
+ *
+ * Renders the stars in the sky given a date, time, and location on Earth
+ */
+
 #include "camera.h"
 #include "input_helper.h"
 #include "location.h"
@@ -18,7 +25,7 @@ using namespace std;
 
 const float MOUSE_SENSITIVITY = 0.003f;
 
-void makeWindowWithOpenGL(SDL_Window*& pWindow, SDL_GLContext& glContext) {
+void make_window_with_opengl(SDL_Window*& pWindow, SDL_GLContext& glContext) {
     // Set OpenGL version to 3.3 Core Profile
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
@@ -56,17 +63,16 @@ int main() try {
     }
 
     // Prompt for input
-    InputHelper ioHelper;
-    Location location = ioHelper.promptForLocation();
-    chrono::system_clock::time_point time = ioHelper.promptForTime();
+    const Location LOCATION = InputHelper::promptForLocation();
+    const chrono::system_clock::time_point TIME = InputHelper::promptForTime();
     // Load star positions from data file
-    vector<Star> stars = ioHelper.loadStarsFromCSV("gaiadr3.csv");
+    const vector<Star> STARS = InputHelper::loadStarsFromCSV("gaiadr3.csv");
 
     // Convert stars to renderable ones, filter for stars above the horizon (altitude of 0º)
     vector<RenderableStar> visibleStars;
 
-    for (size_t i = 0; i < stars.size(); i++) {
-        RenderableStar renderableStar = stars.at(i).getRenderableStar(location, time);
+    for (size_t i = 0; i < STARS.size(); i++) {
+        RenderableStar renderableStar = STARS.at(i).getRenderableStar(LOCATION, TIME);
         if (renderableStar.getAltitude() > 0) {
             visibleStars.push_back(renderableStar);
         }
@@ -75,7 +81,7 @@ int main() try {
     // Make a window
     SDL_Window* pWindow;
     SDL_GLContext glContext;
-    makeWindowWithOpenGL(pWindow, glContext);
+    make_window_with_opengl(pWindow, glContext);
     // GLAD manages loading OpenGL functions from graphics drivers
     if (!gladLoadGL((GLADloadfunc) SDL_GL_GetProcAddress) || !GLAD_GL_VERSION_3_3) {
         throw runtime_error("Could not load OpenGL 3.3");
@@ -83,7 +89,7 @@ int main() try {
 
     // Put Renderer in a dedicated scope so it is destructed before the OpenGL cleanup
     {
-        Renderer renderer(pWindow, stars.size());
+        Renderer renderer(pWindow, STARS.size());
         Camera camera;
         bool relativeMouseMode = false;  // Is the mouse captured and being used to control the camera
 
@@ -135,7 +141,7 @@ int main() try {
 
     return 0;
 } catch (const runtime_error& error) {
-    // makeWindowWithOpenGL() and some methods in Renderer
+    // make_window_with_opengl() and some methods in Renderer
     // can throw runtime errors, which all get caught here
     // and terminate the program
     cerr << error.what() << endl;

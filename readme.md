@@ -19,7 +19,7 @@ From there, run `make`, wait for it to compile, and run the Night_Sky executable
 # Usage
 Upon running Night Sky, you will be prompted to enter a location and a date and time. The location should be a latitude followed by a letter for the cardinal direction, then a longitude followed by a letter for the cardinal direction. For example, 39.74974N 105.22252W.
 
-The date and time should be specified in year-month-day hour:second with a 24 hour format for the time. For example, 2026-12-24 22:00 or 2027-1-1 00:00.
+The date and time should be specified in year-month-day hour:minute with a 24 hour format for the time. For example, 2026-12-24 22:00 or 2027-1-1 00:00.
 
 Clicking the window will capture your cursor and cause subsequent inputs to rotate the camera. To release your cursor, right click, press escape, or close the window.
 

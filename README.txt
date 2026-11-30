@@ -8,7 +8,7 @@ PROGRAM DOCUMENTATION
 To run Night Sky, simply build with make and run the resulting executable. There are four dependencies, SDL3, OpenGL, OpenGL Math (glm), and GLAD. glm is a header only library which is included in the dependencies folder. SDL3 version 3.4.20 for mingw is in the dependencies folder and the x86 DLL has been copied the project root. For Mac and Linux, it is assumed that SDL3 has been installed with Homebrew (https://brew.sh). Finally, GLAD, which handles loading the correct OpenGL functions from graphics drivers, is also included in the dependencies folder.
 
 When executing the program, you will be prompted to enter a location and a date and time. The location should be a latitude followed by a letter for the cardinal direction, then a longitude followed by a letter for the cardinal direction. For example, "39.74974N 105.22252W" without quotation marks.
-The date and time should be specified in year-month-day hour:second with a 24 hour format for the time. For example, 2026-12-24 22:00 or 2027-1-1 00:00. 
+The date and time should be specified in year-month-day hour:minute with a 24 hour format for the time. For example, 2026-12-24 22:00 or 2027-1-1 00:00. 
 After entering the location, date, and time, a window will open with the stars as seen from an observer at that place and time. Clicking the window will capture your cursor and cause subsequent movements to rotate the camera. To release your cursor, right click, press escape, or close the window.
 
 For extension, I recommend adding UI controls using Dear ImGui, some features this would enable include:
