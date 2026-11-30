@@ -12,6 +12,7 @@
 #include <vector>
 
 #include <SDL3/SDL.h>
+#include <glad/gl.h>
 
 using namespace std;
 
@@ -74,49 +75,56 @@ int main() try {
     SDL_Window* pWindow;
     SDL_GLContext glContext;
     makeWindowWithOpenGL(pWindow, glContext);
+    // GLAD manages loading OpenGL functions from graphics drivers
+    if (!gladLoadGL((GLADloadfunc) SDL_GL_GetProcAddress) || !GLAD_GL_VERSION_3_3) {
+        throw runtime_error("Could not load OpenGL 3.3");
+    }
 
-    Renderer renderer(pWindow, stars.size());
-    Camera camera;
-    bool relativeMouseMode = false;  // Is the mouse captured and being used to control the camera
+    // Put Renderer in a dedicated scope so it is destructed before the OpenGL cleanup
+    {
+        Renderer renderer(pWindow, stars.size());
+        Camera camera;
+        bool relativeMouseMode = false;  // Is the mouse captured and being used to control the camera
 
-    // Draw loop
-    bool done = false;
-    while (!done) {
-        // Input handling
-        SDL_Event event;
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT) {
-                done = true;
+        // Draw loop
+        bool done = false;
+        while (!done) {
+            // Input handling
+            SDL_Event event;
+            while (SDL_PollEvent(&event)) {
+                if (event.type == SDL_EVENT_QUIT) {
+                    done = true;
+                }
+                if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
+                    done = true;
+                }
+                // Update OpenGL viewport dimensions when a resize occurs
+                if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
+                    renderer.resizeViewport();
+                }
+                if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+                    relativeMouseMode = !relativeMouseMode;
+                    SDL_SetWindowRelativeMouseMode(pWindow, relativeMouseMode);
+                }
+                if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE) {
+                    relativeMouseMode = false;
+                    SDL_SetWindowRelativeMouseMode(pWindow, relativeMouseMode);
+                }
+                if (event.type == SDL_EVENT_MOUSE_MOTION && relativeMouseMode) {
+                    camera.setYaw(camera.getYaw() + MOUSE_SENSITIVITY * event.motion.xrel);
+                    camera.setPitch(camera.getPitch() - MOUSE_SENSITIVITY * event.motion.yrel);
+                }
             }
-            if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
-                done = true;
+
+            // Skip drawing when the window is minimized
+            if (SDL_GetWindowFlags(pWindow) & SDL_WINDOW_MINIMIZED) {
+                SDL_Delay(10);
+                continue;
             }
-            // Update OpenGL viewport dimensions when a resize occurs
-            if (event.type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED) {
-                renderer.resizeViewport();
-            }
-            if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-                relativeMouseMode = !relativeMouseMode;
-                SDL_SetWindowRelativeMouseMode(pWindow, relativeMouseMode);
-            }
-            if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE) {
-                relativeMouseMode = false;
-                SDL_SetWindowRelativeMouseMode(pWindow, relativeMouseMode);
-            }
-            if (event.type == SDL_EVENT_MOUSE_MOTION && relativeMouseMode) {
-                camera.setYaw(camera.getYaw() + MOUSE_SENSITIVITY * event.motion.xrel);
-                camera.setPitch(camera.getPitch() - MOUSE_SENSITIVITY * event.motion.yrel);
-            }
+
+            // Draw
+            renderer.draw(visibleStars, camera);
         }
-
-        // Skip drawing when the window is minimized
-        if (SDL_GetWindowFlags(pWindow) & SDL_WINDOW_MINIMIZED) {
-            SDL_Delay(10);
-            continue;
-        }
-
-        // Draw
-        renderer.draw(visibleStars, camera);
     }
 
     // Cleanup

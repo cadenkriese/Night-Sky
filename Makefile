@@ -4,16 +4,18 @@ H_FILES = camera.h input_helper.h location.h renderable_star.h renderer.h star.h
 REZ_FILES = gaiadr3.csv dependencies shaders TemperatureLUT.png README.txt
 USERNAME = caden_kriese
 
+CC = gcc
 CXX = g++
 CXXFLAGS_DEBUG = -g -O0
 CXXFLAGS_WARN = -Wall -Wextra -Wconversion -Wdouble-promotion -Wunreachable-code -Wshadow -Wpedantic
 CPPVERSION = -std=c++17
 
-OBJECTS = $(SRC_FILES:.cpp=.o)
+OBJECTS = $(SRC_FILES:.cpp=.o) glad.o
 
 ARCHIVE_EXTENSION = zip
 
 GLM_PATH = dependencies/glm
+GLAD_PATH = dependencies/glad/include
 
 LIBS = -lSDL3
 
@@ -24,8 +26,8 @@ ifeq ($(shell echo "Windows"), "Windows")
 	ZIP_NAME = $(PROJECT)_$(USERNAME).$(ARCHIVE_EXTENSION)
 	Q =
 	ISYSTEM = 
-	INC_PATH = dependencies/SDL3_Windows/x86_64-w64-mingw32/include/
-	LIB_PATH = dependencies/SDL3_Windows/x86_64-w64-mingw32/lib/
+	INC_PATH = dependencies/sdl3_windows/x86_64-w64-mingw32/include/
+	LIB_PATH = dependencies/sdl3_windows/x86_64-w64-mingw32/lib/
 	LIBS += -lopengl32
 	RPATH =
 else
@@ -64,7 +66,10 @@ $(TARGET): $(OBJECTS)
 	$(CXX) -o $@ $^ $(RPATH) -L$(LIB_PATH) $(LIBS)
 
 .cpp.o:
-	$(CXX) $(CPPVERSION) $(CXXFLAGS_DEBUG) $(CXXFLAGS_WARN) -o $@ -c $< -I$(INC_PATH) -I$(GLM_PATH)
+	$(CXX) $(CPPVERSION) $(CXXFLAGS_DEBUG) $(CXXFLAGS_WARN) -o $@ -c $< -I$(INC_PATH) -I$(GLM_PATH) -I$(GLAD_PATH)
+
+glad.o:
+	$(CC) -std=c11 -I$(GLAD_PATH) -c $< -o $@
 
 clean:
 	$(DEL) $(TARGET) $(OBJECTS)
@@ -88,6 +93,7 @@ submission:
 
 # DEPENDENCIES
 camera.o: camera.cpp camera.h
+glad.o: dependencies/glad/src/gl.c $(GLAD_PATH)/glad/gl.h $(GLAD_PATH)/KHR/khrplatform.h
 input_helper.o: input_helper.cpp input_helper.h location.h star.h renderable_star.h
 location.o: location.cpp location.h
 main.o: main.cpp camera.h input_helper.h location.h star.h renderable_star.h renderer.h

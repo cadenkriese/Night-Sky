@@ -1,15 +1,12 @@
 #ifndef RENDERER_H
 #define RENDERER_H
 
-#define GL_GLEXT_PROTOTYPES
-
 #include "camera.h"
 #include "renderable_star.h"
 
 #include <string>
 #include <vector>
 
-#include <SDL3/SDL_opengl.h>
 #include <SDL3/SDL_video.h>
 
 class Renderer {
@@ -43,7 +40,7 @@ private:
     unsigned int _shaderProgram;
     unsigned int _temperatureLUTTexture;
 
-    unsigned int compileShader(std::string, GLenum) const;
+    unsigned int compileShader(std::string, unsigned int) const;
     void loadTemperatureLUT();
     void makeShaderProgram();
     void makeBuffers(const std::size_t);
