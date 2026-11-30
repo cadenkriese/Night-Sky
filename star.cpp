@@ -11,6 +11,8 @@
 
 using namespace std;
 
+const double PI = 3.14159265358979323846;
+
 Star::Star(size_t sourceId, double rightAscension, double declination, double magnitude, double color) : _sourceId(sourceId), _rightAscension(rightAscension), _declination(declination), _magnitude(magnitude), _color(color) {
 }
 
@@ -36,9 +38,9 @@ RenderableStar Star::getRenderableStar(const Location& LOCATION, const chrono::s
     // Astronomical Applications Department, U.S. Naval Observatory
     // https://aa.usno.navy.mil/faq/alt_az
     double localHourAngle = greenwichMeanSiderealTime * 15.0 - _rightAscension + LOCATION.getLongitude();
-    localHourAngle = localHourAngle / 180.0 * M_PI;  // Convert to radians
-    double latitudeRadians = LOCATION.getLatitude() / 180.0 * M_PI;
-    double declinationRadians = _declination / 180.0 * M_PI;
+    localHourAngle = localHourAngle / 180.0 * PI;  // Convert to radians
+    double latitudeRadians = LOCATION.getLatitude() / 180.0 * PI;
+    double declinationRadians = _declination / 180.0 * PI;
 
     double altitude = asin(cos(localHourAngle) * cos(declinationRadians) * cos(latitudeRadians) + sin(declinationRadians) * sin(latitudeRadians));
     double azimuth = atan2(-sin(localHourAngle), tan(declinationRadians) * cos(latitudeRadians) - sin(latitudeRadians) * cos(localHourAngle));

@@ -6,6 +6,8 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 const float EPSILON = 0.000001f;  // For managing floating point precision
+const float PI = 3.14159265358979323846f;
+const float HALF_PI = PI / 2.f;
 
 Camera::Camera() : _yaw(0), _pitch(0) {
 }
@@ -21,7 +23,7 @@ float Camera::getYaw() const {
 }
 
 void Camera::setYaw(float yaw) {
-    _yaw = std::fmod(yaw, 2.f * (float) M_PI);
+    _yaw = std::fmod(yaw, 2.f * PI);
 }
 
 float Camera::getPitch() const {
@@ -29,10 +31,10 @@ float Camera::getPitch() const {
 }
 
 void Camera::setPitch(float pitch) {
-    if (pitch >= (float) M_PI_2) {
-        pitch = (float) M_PI_2 - EPSILON;
-    } else if (pitch <= (float) -M_PI_2) {
-        pitch = (float) -M_PI_2 + EPSILON;
+    if (pitch >= HALF_PI) {
+        pitch = HALF_PI - EPSILON;
+    } else if (pitch <= -HALF_PI) {
+        pitch = -HALF_PI + EPSILON;
     }
 
     _pitch = pitch;

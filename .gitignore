@@ -1,6 +1,8 @@
 # Build Artifacts
 *.o
 Night_Sky
+Night_Sky.exe
+Night_Sky_caden_kriese.zip
 Makefile.bak
 
 # Data
