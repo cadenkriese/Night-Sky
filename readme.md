@@ -8,9 +8,9 @@ Night Sky is my final project for CSCI 200: Foundations of Programming at the Co
 
 
 # Compiling
-If on Mac or Linux, install sdl3 with Homebrew: `brew install sdl3`. If on Windows, download a development (devel) release of SDL3 for your system from https://github.com/libsdl-org/SDL/releases, decompress it and place it in the dependencies folder, and name it "sdl3_windows".
+If on Mac or Linux, install sdl3 with Homebrew: `brew install sdl3`. If on Windows, download a development (devel) release of SDL3 for your system from https://github.com/libsdl-org/SDL/releases, decompress it and place it in the dependencies folder, and name it "sdl3_windows". Also, copy the x86 dll from x86_64-w64-mingw32/bin to the project root.
 
-Also, download the latest release of glm from https://github.com/g-truc/glm/releases, decompress it and place it in dependencies. Make sure it is named "glm".
+Then, download the latest release of glm from https://github.com/g-truc/glm/releases, decompress it and place it in dependencies. Make sure it is named "glm".
 
 Finally, download GLAD from https://gen.glad.sh/#generator=c&api=gl%3D3.3&profile=gl%3Dcore%2Cgles1%3Dcommon, decompress it and place it in dependencies. Make sure it is named "glad".
 

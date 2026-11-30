@@ -10,7 +10,7 @@ gaiadr3.csv
 
 # Dependencies
 dependencies
-StyleGuideExample
+SDL3.dll
 
 # macOS
 .DS_Store

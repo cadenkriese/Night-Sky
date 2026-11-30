@@ -1,7 +1,7 @@
 PROJECT = Night_Sky
 SRC_FILES = camera.cpp input_helper.cpp location.cpp main.cpp renderable_star.cpp renderer.cpp star.cpp 
 H_FILES = camera.h input_helper.h location.h renderable_star.h renderer.h star.h
-REZ_FILES = gaiadr3.csv dependencies shaders TemperatureLUT.png README.txt
+REZ_FILES = gaiadr3.csv dependencies shaders TemperatureLUT.png README.txt SDL3.dll
 USERNAME = caden_kriese
 
 CC = gcc
@@ -28,7 +28,6 @@ ifeq ($(shell echo "Windows"), "Windows")
 	ISYSTEM = 
 	INC_PATH = dependencies/sdl3_windows/x86_64-w64-mingw32/include/
 	LIB_PATH = dependencies/sdl3_windows/x86_64-w64-mingw32/lib/
-	LIBS += -lopengl32
 	RPATH =
 else
 	TARGET = $(PROJECT)
