@@ -27,6 +27,14 @@ private:
      */
     static bool parseLocationCoordinate(const std::string& INPUT, const char POSITIVE_DIRECTION, const char NEGATIVE_DIRECTION, double& output);
 
+    /**
+     * @brief runs stod, or, if the input is empty, returns the default.
+     * 
+     * @param INPUT the string to convert to a double
+     * @param defaultValue the value to return if the string is empty
+     */
+    static double stodWithDefault(const std::string& INPUT, double defaultValue);
+
 public:
     /**
      * @brief Prompts for a location from an input string of the form 39.74974N 105.22252W, for example

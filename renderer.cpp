@@ -34,6 +34,7 @@ Renderer::~Renderer() {
     glDeleteVertexArrays(1, &_vertexArrayObject);
     glUseProgram(0);  // Stop using the program before deleting it
     glDeleteProgram(_shaderProgram);
+    glDeleteTextures(1, &_temperatureLUTTexture);
 }
 
 void Renderer::draw(const vector<RenderableStar>& STARS, const Camera& CAMERA) {

@@ -70,27 +70,35 @@ bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITI
     }
 }
 
-vector<Star> InputHelper::loadStarsFromCSV(const string& fileName) {
+double InputHelper::stodWithDefault(const string& INPUT, double defaultValue) {
+    if (INPUT == "") {
+        return defaultValue;
+    } else {
+        return stod(INPUT);
+    }
+}
+
+vector<Star> InputHelper::loadStarsFromCSV(const string& FILE_NAME) {
     vector<Star> stars;
-    ifstream dataIn(fileName);
+    ifstream dataIn(FILE_NAME);
 
     if (dataIn.fail()) {
-        throw runtime_error("Could not load stars from file: " + fileName);
+        throw runtime_error("Could not load stars from file: " + FILE_NAME);
     }
 
     string firstLine;
     getline(dataIn, firstLine);
     const vector<string> firstLineTokens = tokenizeString(firstLine, ',');
     if (firstLineTokens.at(0) != "source_id") {
-        throw runtime_error("invalid or missing source_id column in " + fileName + " \"" + firstLineTokens.at(0) + "\"");
+        throw runtime_error("invalid or missing source_id column in " + FILE_NAME + " \"" + firstLineTokens.at(0) + "\"");
     } else if (firstLineTokens.at(1) != "ra") {
-        throw runtime_error("invalid or missing ra column in " + fileName + " \"" + firstLineTokens.at(1) + "\"");
+        throw runtime_error("invalid or missing ra column in " + FILE_NAME + " \"" + firstLineTokens.at(1) + "\"");
     } else if (firstLineTokens.at(2) != "dec") {
-        throw runtime_error("invalid or missing dec column in " + fileName + " \"" + firstLineTokens.at(2) + "\"");
+        throw runtime_error("invalid or missing dec column in " + FILE_NAME + " \"" + firstLineTokens.at(2) + "\"");
     } else if (firstLineTokens.at(3) != "phot_g_mean_mag") {
-        throw runtime_error("invalid or missing phot_g_mean_mag column in " + fileName + " \"" + firstLineTokens.at(3) + "\"");
+        throw runtime_error("invalid or missing phot_g_mean_mag column in " + FILE_NAME + " \"" + firstLineTokens.at(3) + "\"");
     } else if (firstLineTokens.at(4) != "bp_rp") {
-        throw runtime_error("invalid or missing bp_rp column in " + fileName + " \"" + firstLineTokens.at(4) + "\"");
+        throw runtime_error("invalid or missing bp_rp column in " + FILE_NAME + " \"" + firstLineTokens.at(4) + "\"");
     }
 
     string currentLine;
@@ -100,7 +108,8 @@ vector<Star> InputHelper::loadStarsFromCSV(const string& fileName) {
         double rightAscension = stod(tokens.at(1));
         double declination = stod(tokens.at(2));
         double magnitude = stod(tokens.at(3));
-        double color = stod(tokens.at(4));
+        // Some entries are missing a color value
+        double color = stodWithDefault(tokens.at(4), 0.0);
 
         Star star(sourceId, rightAscension, declination, magnitude, color);
         stars.push_back(star);
