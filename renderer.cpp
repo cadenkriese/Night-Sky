@@ -66,8 +66,8 @@ void Renderer::resizeViewport() {
     SDL_GetWindowSizeInPixels(_pWindow, &_viewportWidth, &_viewportHeight);
 }
 
-unsigned int Renderer::compileShader(const string FILE, const GLenum TYPE) const {
-    const string SHADER_SOURCE = InputHelper::readFile(FILE);
+unsigned int Renderer::compileShader(const string SHADER_FILE, const GLenum TYPE) const {
+    const string SHADER_SOURCE = InputHelper::readFile(SHADER_FILE);
     const char* const P_SHADER_SOURCE_C_STR = SHADER_SOURCE.c_str();
     unsigned int shader;
     shader = glCreateShader(TYPE);
