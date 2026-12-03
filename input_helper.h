@@ -29,7 +29,7 @@ private:
 
     /**
      * @brief runs stod, or, if the input is empty, returns the default.
-     * 
+     *
      * @param INPUT the string to convert to a double
      * @param defaultValue the value to return if the string is empty
      */

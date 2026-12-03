@@ -13,7 +13,7 @@ using namespace std;
 
 const double PI = 3.14159265358979323846;
 
-Star::Star(size_t sourceId, double rightAscension, double declination, double magnitude, double color) : _sourceId(sourceId), _rightAscension(rightAscension), _declination(declination), _magnitude(magnitude), _color(color) {
+Star::Star(size_t sourceID, double rightAscension, double declination, double magnitude, double color) : _sourceID(sourceID), _rightAscension(rightAscension), _declination(declination), _magnitude(magnitude), _color(color) {
 }
 
 RenderableStar Star::getRenderableStar(const Location& LOCATION, const chrono::system_clock::time_point& TIME) const {
@@ -62,7 +62,7 @@ RenderableStar Star::getRenderableStar(const Location& LOCATION, const chrono::s
 }
 
 size_t Star::getSourceID() const {
-    return _sourceId;
+    return _sourceID;
 }
 
 double Star::getRightAscension() const {

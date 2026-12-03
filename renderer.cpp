@@ -17,7 +17,7 @@ using namespace std;
 
 const float VERTICAL_FOV = 45.f;  // In degrees
 
-Renderer::Renderer(SDL_Window* pWindow, const size_t MAX_STARS) : _window(pWindow) {
+Renderer::Renderer(SDL_Window* pWindow, const size_t MAX_STARS) : _pWindow(pWindow) {
     SDL_GetWindowSizeInPixels(pWindow, &_viewportWidth, &_viewportHeight);
 
     makeShaderProgram();
@@ -59,11 +59,11 @@ void Renderer::draw(const vector<RenderableStar>& STARS, const Camera& CAMERA) {
     glBindVertexArray(_vertexArrayObject);
     glDrawArrays(GL_POINTS, 0, (int) STARS.size());
 
-    SDL_GL_SwapWindow(_window);
+    SDL_GL_SwapWindow(_pWindow);
 }
 
 void Renderer::resizeViewport() {
-    SDL_GetWindowSizeInPixels(_window, &_viewportWidth, &_viewportHeight);
+    SDL_GetWindowSizeInPixels(_pWindow, &_viewportWidth, &_viewportHeight);
 }
 
 unsigned int Renderer::compileShader(string file, GLenum type) const {

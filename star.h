@@ -27,7 +27,7 @@ public:
     double getDeclination() const;
 
 private:
-    std::size_t _sourceId;
+    std::size_t _sourceID;
     double _rightAscension;
     double _declination;
     double _magnitude;

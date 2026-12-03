@@ -140,18 +140,18 @@ int main() try {
     SDL_Quit();
 
     return 0;
-} catch (const runtime_error& error) {
+} catch (const runtime_error& ERR) {
     // make_window_with_opengl() and some methods in Renderer
     // can throw runtime errors, which all get caught here
     // and terminate the program
-    cerr << error.what() << endl;
+    cerr << ERR.what() << endl;
     return 1;
-} catch (const invalid_argument& error) {
+} catch (const invalid_argument& ERR) {
     // The CSV loading conversions throw an invalid argument
     // for malformed CSV data
-    cerr << "Invalid argument in CSV data: " << error.what() << endl;
+    cerr << "Invalid argument in CSV data: " << ERR.what() << endl;
     return 1;
-} catch (const out_of_range& error) {
-    cerr << "Invalid format of CSV data: " << error.what() << endl;
+} catch (const out_of_range& ERR) {
+    cerr << "Invalid format of CSV data: " << ERR.what() << endl;
     return 1;
 }

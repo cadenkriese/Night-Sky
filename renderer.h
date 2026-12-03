@@ -32,7 +32,7 @@ public:
     void resizeViewport();
 
 private:
-    SDL_Window* _window;
+    SDL_Window* _pWindow;
     int _viewportWidth;
     int _viewportHeight;
     unsigned int _vertexBufferObject;
