@@ -31,9 +31,9 @@ private:
      * @brief runs stod, or, if the input is empty, returns the default.
      *
      * @param INPUT the string to convert to a double
-     * @param defaultValue the value to return if the string is empty
+     * @param DEFAULT_VALUE the value to return if the string is empty
      */
-    static double stodWithDefault(const std::string& INPUT, double defaultValue);
+    static double stodWithDefault(const std::string& INPUT, const double DEFAULT_VALUE);
 
 public:
     /**

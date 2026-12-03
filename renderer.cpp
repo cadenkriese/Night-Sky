@@ -17,8 +17,8 @@ using namespace std;
 
 const float VERTICAL_FOV = 45.f;  // In degrees
 
-Renderer::Renderer(SDL_Window* pWindow, const size_t MAX_STARS) : _pWindow(pWindow) {
-    SDL_GetWindowSizeInPixels(pWindow, &_viewportWidth, &_viewportHeight);
+Renderer::Renderer(SDL_Window* const P_Window, const size_t MAX_STARS) : _pWindow(P_Window) {
+    SDL_GetWindowSizeInPixels(_pWindow, &_viewportWidth, &_viewportHeight);
 
     makeShaderProgram();
     makeBuffers(MAX_STARS);
@@ -45,13 +45,13 @@ void Renderer::draw(const vector<RenderableStar>& STARS, const Camera& CAMERA) {
 
     glUseProgram(_shaderProgram);
 
-    glm::mat4 view = CAMERA.getView();
-    int viewLoc = glGetUniformLocation(_shaderProgram, "view");
-    glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+    const glm::mat4 VIEW = CAMERA.getView();
+    const int VIEW_LOC = glGetUniformLocation(_shaderProgram, "view");
+    glUniformMatrix4fv(VIEW_LOC, 1, GL_FALSE, glm::value_ptr(VIEW));
 
-    glm::mat4 projection = glm::perspective(glm::radians(VERTICAL_FOV), (float) _viewportWidth / (float) _viewportHeight, 0.1f, 100.0f);
-    int projLoc = glGetUniformLocation(_shaderProgram, "projection");
-    glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(projection));
+    const glm::mat4 PROJECTION = glm::perspective(glm::radians(VERTICAL_FOV), (float) _viewportWidth / (float) _viewportHeight, 0.1f, 100.0f);
+    const int PROJ_LOC = glGetUniformLocation(_shaderProgram, "projection");
+    glUniformMatrix4fv(PROJ_LOC, 1, GL_FALSE, glm::value_ptr(PROJECTION));
 
     glBindBuffer(GL_ARRAY_BUFFER, _vertexBufferObject);
     glBufferSubData(GL_ARRAY_BUFFER, 0, (long) (STARS.size() * sizeof(RenderableStar)), STARS.data());
@@ -66,12 +66,12 @@ void Renderer::resizeViewport() {
     SDL_GetWindowSizeInPixels(_pWindow, &_viewportWidth, &_viewportHeight);
 }
 
-unsigned int Renderer::compileShader(string file, GLenum type) const {
-    const string SHADER_SOURCE = InputHelper::readFile(file);
-    const char* pSHADER_SOURCE_C_STR = SHADER_SOURCE.c_str();
+unsigned int Renderer::compileShader(const string FILE, const GLenum TYPE) const {
+    const string SHADER_SOURCE = InputHelper::readFile(FILE);
+    const char* const P_SHADER_SOURCE_C_STR = SHADER_SOURCE.c_str();
     unsigned int shader;
-    shader = glCreateShader(type);
-    glShaderSource(shader, 1, &pSHADER_SOURCE_C_STR, NULL);
+    shader = glCreateShader(TYPE);
+    glShaderSource(shader, 1, &P_SHADER_SOURCE_C_STR, NULL);
     glCompileShader(shader);
 
     int success;
@@ -86,13 +86,13 @@ unsigned int Renderer::compileShader(string file, GLenum type) const {
 }
 
 void Renderer::makeShaderProgram() {
-    unsigned int vertexShader = compileShader("shaders/star.vert", GL_VERTEX_SHADER);
-    unsigned int fragmentShader = compileShader("shaders/star.frag", GL_FRAGMENT_SHADER);
+    const unsigned int VERTEX_SHADER = compileShader("shaders/star.vert", GL_VERTEX_SHADER);
+    const unsigned int FRAGMENT_SHADER = compileShader("shaders/star.frag", GL_FRAGMENT_SHADER);
 
     _shaderProgram = glCreateProgram();
 
-    glAttachShader(_shaderProgram, vertexShader);
-    glAttachShader(_shaderProgram, fragmentShader);
+    glAttachShader(_shaderProgram, VERTEX_SHADER);
+    glAttachShader(_shaderProgram, FRAGMENT_SHADER);
     glLinkProgram(_shaderProgram);
 
     int success;
@@ -104,8 +104,8 @@ void Renderer::makeShaderProgram() {
     }
 
     glUseProgram(_shaderProgram);
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
+    glDeleteShader(VERTEX_SHADER);
+    glDeleteShader(FRAGMENT_SHADER);
 }
 
 void Renderer::makeBuffers(const size_t MAX_STARS) {
@@ -131,9 +131,9 @@ void Renderer::loadTemperatureLUT() {
     // The Temperature LUT is a look up table of RGB values corresponding to
     // radiation from a black body at 1,000ºK to 30,000ºK generated using code
     // adapted from Dr. Dan Bruton, http://www.midnightkite.com/color.html
-    SDL_Surface* pLUT = SDL_LoadPNG("TemperatureLUT.png");
+    SDL_Surface* const P_LUT = SDL_LoadPNG("TemperatureLUT.png");
 
-    if (pLUT == nullptr) {
+    if (P_LUT == nullptr) {
         throw runtime_error("SDL_LoadPNG() error: " + string(SDL_GetError()));
     }
 
@@ -151,7 +151,7 @@ void Renderer::loadTemperatureLUT() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, pLUT->w, pLUT->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pLUT->pixels);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, P_LUT->w, P_LUT->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, P_LUT->pixels);
 
-    SDL_DestroySurface(pLUT);
+    SDL_DestroySurface(P_LUT);
 }

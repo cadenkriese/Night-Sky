@@ -1,6 +1,6 @@
 #include "renderable_star.h"
 
-RenderableStar::RenderableStar(float altitude, float azimuth, float magnitude, float temperature) : _ALTITUDE(altitude), _AZIMUTH(azimuth), _MAGNITUDE(magnitude), _TEMPERATURE(temperature) {
+RenderableStar::RenderableStar(float ALTITUDE, float AZIMUTH, float MAGNITUDE, float TEMPERATURE) : _ALTITUDE(ALTITUDE), _AZIMUTH(AZIMUTH), _MAGNITUDE(MAGNITUDE), _TEMPERATURE(TEMPERATURE) {
 }
 
 float RenderableStar::getAltitude() const {

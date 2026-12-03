@@ -17,7 +17,7 @@ public:
     /**
      * @brief sets the yaw in the range of 0 to 2π using modulus
      */
-    void setYaw(float);
+    void setYaw(const float);
 
     float getPitch() const;
 

@@ -38,23 +38,23 @@ bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITI
         return false;  // Need at least one number and letter
     }
 
-    char direction = INPUT.back();
+    const char DIRECTION = INPUT.back();
     double sign;
-    if (direction == POSITIVE_DIRECTION) {
+    if (DIRECTION == POSITIVE_DIRECTION) {
         sign = 1.0;
-    } else if (direction == NEGATIVE_DIRECTION) {
+    } else if (DIRECTION == NEGATIVE_DIRECTION) {
         sign = -1.0;
     } else {
         return false;
     }
 
-    string coordinateStr = INPUT.substr(0, INPUT.size() - 1);
+    const string COORD_STR = INPUT.substr(0, INPUT.size() - 1);
     try {
         size_t parsedCharCount = 0;
-        const double COORD = stod(coordinateStr, &parsedCharCount);
+        const double COORD = stod(COORD_STR, &parsedCharCount);
 
         // Ensure there aren't any extra random letters in the input
-        if (parsedCharCount != coordinateStr.size()) {
+        if (parsedCharCount != COORD_STR.size()) {
             return false;
         }
 
@@ -70,9 +70,9 @@ bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITI
     }
 }
 
-double InputHelper::stodWithDefault(const string& INPUT, double defaultValue) {
+double InputHelper::stodWithDefault(const string& INPUT, const double DEFAULT_VALUE) {
     if (INPUT == "") {
-        return defaultValue;
+        return DEFAULT_VALUE;
     } else {
         return stod(INPUT);
     }
@@ -103,16 +103,16 @@ vector<Star> InputHelper::loadStarsFromCSV(const string& FILE_NAME) {
 
     string currentLine;
     while (getline(dataIn, currentLine)) {
-        vector<string> tokens = tokenizeString(currentLine, ',');
-        size_t sourceId = stoull(tokens.at(0));
-        double rightAscension = stod(tokens.at(1));
-        double declination = stod(tokens.at(2));
-        double magnitude = stod(tokens.at(3));
+        const vector<string> TOKENS = tokenizeString(currentLine, ',');
+        const size_t SOURCE_ID = stoull(TOKENS.at(0));
+        const double RIGHT_ASCENSION = stod(TOKENS.at(1));
+        const double DECLINATION = stod(TOKENS.at(2));
+        const double MAGNITUDE = stod(TOKENS.at(3));
         // Some entries are missing a color value
-        double color = stodWithDefault(tokens.at(4), 0.0);
+        const double COLOR = stodWithDefault(TOKENS.at(4), 0.0);
 
-        Star star(sourceId, rightAscension, declination, magnitude, color);
-        stars.push_back(star);
+        const Star STAR(SOURCE_ID, RIGHT_ASCENSION, DECLINATION, MAGNITUDE, COLOR);
+        stars.push_back(STAR);
     }
 
     return stars;

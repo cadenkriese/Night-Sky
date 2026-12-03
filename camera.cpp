@@ -14,16 +14,16 @@ Camera::Camera() : _yaw(0), _pitch(0) {
 
 glm::mat4 Camera::getView() const {
     // Spherical to cartesian conversion, like in star.vert
-    glm::vec3 direction(cos(_yaw) * cos(_pitch), sin(_pitch), sin(_yaw) * cos(_pitch));
-    return glm::lookAt(glm::vec3(0.0, 0.0, 0.0), direction, glm::vec3(0.0, 1.0, 0.0));
+    const glm::vec3 DIRECTION(cos(_yaw) * cos(_pitch), sin(_pitch), sin(_yaw) * cos(_pitch));
+    return glm::lookAt(glm::vec3(0.0, 0.0, 0.0), DIRECTION, glm::vec3(0.0, 1.0, 0.0));
 }
 
 float Camera::getYaw() const {
     return _yaw;
 }
 
-void Camera::setYaw(float yaw) {
-    _yaw = std::fmod(yaw, 2.f * PI);
+void Camera::setYaw(const float YAW) {
+    _yaw = std::fmod(YAW, 2.f * PI);
 }
 
 float Camera::getPitch() const {

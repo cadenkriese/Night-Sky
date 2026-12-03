@@ -40,7 +40,7 @@ private:
     unsigned int _shaderProgram;
     unsigned int _temperatureLUTTexture;
 
-    unsigned int compileShader(std::string, unsigned int) const;
+    unsigned int compileShader(const std::string, const unsigned int) const;
     void loadTemperatureLUT();
     void makeShaderProgram();
     void makeBuffers(const std::size_t);

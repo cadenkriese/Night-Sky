@@ -36,10 +36,10 @@ void make_window_with_opengl(SDL_Window*& pWindow, SDL_GLContext& glContext) {
     SDL_GL_SetAttribute(SDL_GL_FRAMEBUFFER_SRGB_CAPABLE, 1);
 
     // Handle scaling for high resolution displays
-    float displayScale = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
+    const float DISPLAY_SCALE = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
     // Create a window with SDL
-    SDL_WindowFlags windowFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
-    pWindow = SDL_CreateWindow("Night Sky", (int) (1280 * displayScale), (int) (720 * displayScale), windowFlags);
+    const SDL_WindowFlags WINDOW_FLAGS = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    pWindow = SDL_CreateWindow("Night Sky", (int) (1280 * DISPLAY_SCALE), (int) (720 * DISPLAY_SCALE), WINDOW_FLAGS);
     if (pWindow == nullptr) {
         throw runtime_error("SDL_CreateWindow() error: " + string(SDL_GetError()));
     }
@@ -72,9 +72,9 @@ int main() try {
     vector<RenderableStar> visibleStars;
 
     for (size_t i = 0; i < STARS.size(); i++) {
-        RenderableStar renderableStar = STARS.at(i).getRenderableStar(LOCATION, TIME);
-        if (renderableStar.getAltitude() > 0) {
-            visibleStars.push_back(renderableStar);
+        const RenderableStar RENDERABLE_STAR = STARS.at(i).getRenderableStar(LOCATION, TIME);
+        if (RENDERABLE_STAR.getAltitude() > 0) {
+            visibleStars.push_back(RENDERABLE_STAR);
         }
     }
 
