@@ -4,6 +4,7 @@
 #include "star.h"
 
 #include <chrono>
+#include <ctime>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -11,8 +12,6 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-
-#include <ctime>
 
 using namespace std;
 
@@ -33,7 +32,7 @@ vector<string> InputHelper::tokenizeString(const string& STR, const char& DELIMI
     return result;
 }
 
-bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITIVE_DIRECTION, const char NEGATIVE_DIRECTION, double& output) {
+bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITIVE_DIRECTION, const char NEGATIVE_DIRECTION, const double MAX_VALUE, double& output) {
     if (INPUT.size() < 2) {
         return false;  // Need at least one number and letter
     }
@@ -58,8 +57,8 @@ bool InputHelper::parseLocationCoordinate(const string& INPUT, const char POSITI
             return false;
         }
 
-        // Ensure valid bounds (0-180º before sign is assigned)
-        if (COORD < 0 || COORD > 180) {
+        // Ensure valid bounds (0-MAX_VALUEº before sign is assigned)
+        if (COORD < 0 || COORD > MAX_VALUE) {
             return false;
         }
 
@@ -152,10 +151,10 @@ Location InputHelper::promptForLocation() {
         }
 
         // If parsing fails, try again.
-        if (!parseLocationCoordinate(tokens[0], 'N', 'S', latitude)) {
+        if (!parseLocationCoordinate(tokens[0], 'N', 'S', 90.0, latitude)) {
             continue;
         }
-        if (!parseLocationCoordinate(tokens[1], 'E', 'W', longitude)) {
+        if (!parseLocationCoordinate(tokens[1], 'E', 'W', 180.0, longitude)) {
             continue;
         }
 
@@ -164,17 +163,18 @@ Location InputHelper::promptForLocation() {
 }
 
 chrono::system_clock::time_point InputHelper::promptForTime() {
-    tm tm{};
     string currentLine;
     cout << "Enter a date and time in your timezone (YYYY-mm-dd HH:MM) > ";
     while (getline(cin, currentLine)) {
+        tm parsedTime{};
+        parsedTime.tm_isdst = -1; // -1 means daylight savings should be derived from the date
         istringstream currentLineStream(currentLine);
-        currentLineStream >> get_time(&tm, "%Y-%m-%d %H:%M");
+        currentLineStream >> get_time(&parsedTime, "%Y-%m-%d %H:%M");
 
         if (currentLineStream.fail()) {
             cout << "Enter a date and time in your timezone (YYYY-mm-dd HH:MM) > ";
         } else {  // Success
-            return chrono::system_clock::from_time_t(mktime(&tm));
+            return chrono::system_clock::from_time_t(mktime(&parsedTime));
         }
     }
 
